@@ -10,6 +10,7 @@ const filterButtons = document.querySelectorAll(".filter");
 
 let tasks = loadTasks();
 let currentFilter = "all";
+let initialRender = true;
 
 function loadTasks() {
   try {
@@ -53,7 +54,7 @@ function updateFilterCounts() {
   });
 }
 
-function renderTasks() {
+function renderTasks(enteringTaskId = null) {
   const visibleTasks = getVisibleTasks();
   const filterLabels = {
     all: "All tasks",
@@ -63,9 +64,13 @@ function renderTasks() {
   taskListHeading.textContent = filterLabels[currentFilter];
   taskList.replaceChildren();
 
-  visibleTasks.forEach((task) => {
+  visibleTasks.forEach((task, index) => {
     const item = document.createElement("li");
     item.className = `task-item${task.completed ? " completed" : ""}`;
+    if (initialRender || task.id === enteringTaskId) {
+      item.classList.add("task-item-entering");
+      item.style.animationDelay = `${Math.min(index, 6) * 55}ms`;
+    }
     item.dataset.id = task.id;
 
     const checkbox = document.createElement("input");
@@ -97,6 +102,7 @@ function renderTasks() {
     emptyState.textContent = `No ${currentFilter === "all" ? "" : `${currentFilter} `}tasks here yet.`;
   }
   updateFilterCounts();
+  initialRender = false;
 }
 
 taskForm.addEventListener("submit", (event) => {
@@ -108,15 +114,16 @@ taskForm.addEventListener("submit", (event) => {
     return;
   }
 
-  tasks.unshift({
+  const task = {
     id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
     text,
     completed: false,
-  });
+  };
 
+  tasks.unshift(task);
   taskInput.value = "";
   saveTasks();
-  renderTasks();
+  renderTasks(task.id);
 });
 
 taskList.addEventListener("change", (event) => {
@@ -140,9 +147,21 @@ taskList.addEventListener("click", (event) => {
   }
 
   const item = deleteButton.closest(".task-item");
-  tasks = tasks.filter((task) => task.id !== item.dataset.id);
-  saveTasks();
-  renderTasks();
+  if (item.classList.contains("task-item-removing")) {
+    return;
+  }
+
+  deleteButton.disabled = true;
+  item.classList.add("task-item-removing");
+  item.addEventListener(
+    "animationend",
+    () => {
+      tasks = tasks.filter((task) => task.id !== item.dataset.id);
+      saveTasks();
+      renderTasks();
+    },
+    { once: true },
+  );
 });
 
 clearCompletedButton.addEventListener("click", () => {
