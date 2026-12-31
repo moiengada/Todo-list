@@ -4,6 +4,9 @@ A simple, responsive todo list app built with HTML, CSS, and JavaScript.
 
 ## Features
 
+- Navbar shortcuts to the task list and add-task form
+- Import and export tasks as JSON; imports merge with your current tasks
+- Switch between light and dark themes; your preference is saved
 - Add tasks
 - Mark tasks as active or completed
 - Delete individual tasks

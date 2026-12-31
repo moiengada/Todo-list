@@ -1,8 +1,73 @@
 :root {
-  color: #1f2937;
-  background: #f3f4f6;
+  color-scheme: light;
+  --text-primary: #1f2937;
+  --page-background: #f8fafc;
+  --page-accent: #e0e7ff;
+  --panel-background: rgba(255, 255, 255, 0.96);
+  --panel-border: #e5e7eb;
+  --muted-text: #64748b;
+  --subtle-text: #94a3b8;
+  --separator: #edf0f4;
+  --input-background: #fff;
+  --input-border: #dbe1ea;
+  --task-hover: #fafbff;
+  --filter-active-background: #eef2ff;
+  --filter-active-text: #4338ca;
+  --active-badge-background: #eff6ff;
+  --active-badge-text: #2563eb;
+  --completed-badge-background: #ecfdf5;
+  --completed-badge-text: #047857;
+  --danger-background: #fff7f7;
+  --danger-border: #fecaca;
+  --danger-text: #b91c1c;
+  --danger-hover-background: #fee2e2;
+  --danger-hover-border: #f87171;
+  --danger-hover-text: #991b1b;
+  --status-background: #f0fdf4;
+  --status-border: #bbf7d0;
+  --status-text: #166534;
+  --status-error-background: #fef2f2;
+  --status-error-border: #fecaca;
+  --status-error-text: #b91c1c;
+  --focus-ring: #818cf8;
+  color: var(--text-primary);
+  background: var(--page-background);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --text-primary: #e5e7eb;
+  --page-background: #0b1220;
+  --page-accent: #172554;
+  --panel-background: #111827;
+  --panel-border: #334155;
+  --muted-text: #cbd5e1;
+  --subtle-text: #94a3b8;
+  --separator: #293548;
+  --input-background: #1f2937;
+  --input-border: #475569;
+  --task-hover: #1e293b;
+  --filter-active-background: #312e81;
+  --filter-active-text: #c7d2fe;
+  --active-badge-background: #172554;
+  --active-badge-text: #bfdbfe;
+  --completed-badge-background: #064e3b;
+  --completed-badge-text: #a7f3d0;
+  --danger-background: #450a0a;
+  --danger-border: #7f1d1d;
+  --danger-text: #fecaca;
+  --danger-hover-background: #7f1d1d;
+  --danger-hover-border: #ef4444;
+  --danger-hover-text: #fff;
+  --status-background: #052e16;
+  --status-border: #166534;
+  --status-text: #bbf7d0;
+  --status-error-background: #450a0a;
+  --status-error-border: #991b1b;
+  --status-error-text: #fecaca;
+  --focus-ring: #a5b4fc;
 }
 
 * {
@@ -14,10 +79,10 @@ body {
   margin: 0;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 92px 24px 24px;
   background:
-    radial-gradient(circle at top left, #e0e7ff 0, transparent 32rem),
-    #f8fafc;
+    radial-gradient(circle at top left, var(--page-accent) 0, transparent 32rem),
+    var(--page-background);
 }
 
 button,
@@ -29,19 +94,137 @@ input {
   width: min(620px, 100%);
   min-height: 520px;
   padding: 32px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--panel-border);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--panel-background);
   box-shadow: 0 18px 50px rgba(15, 23, 42, 0.10);
   animation: app-enter 420ms ease-out both;
 }
 
+.navbar,
 .app-header,
 .task-form,
 .filters,
 .list-heading {
   animation: fade-in 350ms ease-out both;
 }
+
+.navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 12px 24px;
+  background: linear-gradient(115deg, #172554, #1d4ed8);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+  animation-delay: 40ms;
+}
+
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.navbar-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.navbar-links a {
+  border-radius: 9px;
+  padding: 8px 11px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 150ms, color 150ms, transform 150ms;
+}
+
+.navbar-links a:hover,
+.navbar-links a:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.navbar-links a:focus-visible,
+.navbar-brand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.nav-action {
+  min-height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9px;
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background 150ms, transform 150ms;
+}
+
+.nav-action:hover {
+  background: rgba(255, 255, 255, 0.20);
+  transform: translateY(-1px);
+}
+
+.nav-action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.nav-action.export-action {
+  border-color: #fff;
+  background: #fff;
+  color: #1d4ed8;
+}
+
+.nav-action.export-action:hover {
+  background: #eff6ff;
+}
+
+.data-status {
+  margin: 0 0 18px;
+  border: 1px solid var(--status-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--status-background);
+  color: var(--status-text);
+  font-size: 0.9rem;
+}
+
+.data-status.error {
+  border-color: var(--status-error-border);
+  background: var(--status-error-background);
+  color: var(--status-error-text);
+}
+
 
 .app-header {
   animation-delay: 80ms;
@@ -81,7 +264,7 @@ h1 {
 .clear-button {
   border: 0;
   background: transparent;
-  color: #64748b;
+  color: var(--muted-text);
   cursor: pointer;
   font-size: 0.88rem;
 }
@@ -100,17 +283,22 @@ h1 {
 .task-form input {
   width: 100%;
   min-height: 48px;
-  border: 1px solid #dbe1ea;
+  border: 1px solid var(--input-border);
   border-radius: 12px;
   outline: none;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--input-background);
+  color: var(--text-primary);
   transition: border-color 150ms, box-shadow 150ms;
 }
 
 .task-form input:focus {
-  border-color: #818cf8;
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.task-form input::placeholder {
+  color: var(--subtle-text);
 }
 
 .task-form button {
@@ -145,7 +333,7 @@ h1 {
   border-radius: 999px;
   padding: 7px 12px;
   background: transparent;
-  color: #64748b;
+  color: var(--muted-text);
   cursor: pointer;
   font-size: 0.86rem;
   transition: background 160ms, color 160ms, transform 160ms;
@@ -156,14 +344,14 @@ h1 {
 }
 
 .filter.active {
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--filter-active-background);
+  color: var(--filter-active-text);
   font-weight: 750;
 }
 
 .list-heading {
   margin: 18px 4px 4px;
-  color: #475569;
+  color: var(--muted-text);
   font-size: 0.95rem;
   font-weight: 700;
 }
@@ -180,13 +368,13 @@ h1 {
   align-items: center;
   gap: 12px;
   min-height: 54px;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid var(--separator);
   padding: 8px 4px;
   transition: background 160ms;
 }
 
 .task-item:hover {
-  background: #fafbff;
+  background: var(--task-hover);
 }
 
 .task-item-entering {
@@ -212,31 +400,31 @@ h1 {
 .task-status {
   border-radius: 999px;
   padding: 4px 8px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--active-badge-background);
+  color: var(--active-badge-text);
   font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .task-status.completed {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--completed-badge-background);
+  color: var(--completed-badge-text);
 }
 
 .task-item.completed .task-text {
-  color: #94a3b8;
+  color: var(--subtle-text);
   text-decoration: line-through;
 }
 
 .delete-button {
   min-height: 34px;
   height: 34px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--danger-border);
   border-radius: 9px;
   padding: 0 11px;
-  background: #fff7f7;
-  color: #b91c1c;
+  background: var(--danger-background);
+  color: var(--danger-text);
   cursor: pointer;
   font-size: 0.82rem;
   font-weight: 700;
@@ -244,9 +432,9 @@ h1 {
 }
 
 .delete-button:hover {
-  border-color: #f87171;
-  background: #fee2e2;
-  color: #991b1b;
+  border-color: var(--danger-hover-border);
+  background: var(--danger-hover-background);
+  color: var(--danger-hover-text);
   transform: translateY(-1px);
 }
 
@@ -260,7 +448,7 @@ h1 {
 
 .empty-state {
   margin: 48px 0 0;
-  color: #94a3b8;
+  color: var(--subtle-text);
   text-align: center;
 }
 
@@ -329,11 +517,32 @@ h1 {
 @media (max-width: 520px) {
   body {
     align-items: start;
-    padding: 12px;
+    padding: 136px 12px 12px;
+  }
+
+  .navbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .navbar-links {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .navbar-links a,
+  .nav-action {
+    padding-right: 9px;
+    padding-left: 9px;
+    font-size: 0.78rem;
   }
 
   .todo-app {
-    min-height: calc(100vh - 24px);
+    min-height: calc(100vh - 148px);
     padding: 20px;
   }
 
@@ -357,6 +566,12 @@ h1 {
     grid-row: 1 / span 2;
   }
 }
+
+#taskInput,
+#taskListHeading {
+  scroll-margin-top: 100px;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   *,
