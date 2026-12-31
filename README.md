@@ -1,4 +1,4 @@
-# Todo List App
+# Todo List Application
 
 A simple, responsive todo list app built with HTML, CSS, and JavaScript.
 
