@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="todo-app">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Today</p>
+          <h1>My Tasks</h1>
+        </div>
+        <button class="clear-button" id="clearCompleted" type="button">
+          Clear completed
+        </button>
+      </header>
+
+      <form class="task-form" id="taskForm">
+        <label class="sr-only" for="taskInput">Add a task</label>
+        <input
+          id="taskInput"
+          name="task"
+          type="text"
+          placeholder="Add a new task..."
+          autocomplete="off"
+          maxlength="120"
+        />
+        <button type="submit" aria-label="Add task">Add</button>
+      </form>
+
+      <div class="filters" aria-label="Filter tasks">
+        <button class="filter active" type="button" data-filter="all">All</button>
+        <button class="filter" type="button" data-filter="active">Active</button>
+        <button class="filter" type="button" data-filter="completed">Completed</button>
+      </div>
+
+      <h2 class="list-heading" id="taskListHeading">All tasks</h2>
+      <ul class="task-list" id="taskList"></ul>
+      <p class="empty-state" id="emptyState">No tasks here yet.</p>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
