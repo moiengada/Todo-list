@@ -4,10 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Todo List</title>
-    <link rel="stylesheet" href="styles.css?v=animations" />
+    <link rel="stylesheet" href="styles.css?v=navbar" />
   </head>
   <body>
-    <main class="todo-app">
+    <main class="todo-app" id="top">
+      <nav class="navbar" aria-label="Main navigation">
+        <a class="navbar-brand" href="#top">
+          <span class="navbar-icon" aria-hidden="true">✓</span>
+          <span>Todo</span>
+        </a>
+        <div class="navbar-links">
+          <a href="#taskListHeading">Tasks</a>
+          <a href="#taskInput">Add task</a>
+        </div>
+      </nav>
+
       <header class="app-header">
         <div>
           <p class="eyebrow">Today</p>

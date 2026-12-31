@@ -4,6 +4,7 @@ A simple, responsive todo list app built with HTML, CSS, and JavaScript.
 
 ## Features
 
+- Navbar shortcuts to the task list and add-task form
 - Add tasks
 - Mark tasks as active or completed
 - Delete individual tasks
