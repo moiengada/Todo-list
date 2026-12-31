@@ -4,21 +4,37 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Todo List</title>
-    <link rel="stylesheet" href="styles.css?v=navbar-color" />
+    <link rel="stylesheet" href="styles.css?v=themes" />
   </head>
   <body>
-    <main class="todo-app" id="top">
-      <nav class="navbar" aria-label="Main navigation">
-        <a class="navbar-brand" href="#top">
-          <span class="navbar-icon" aria-hidden="true">✓</span>
-          <span>Todo</span>
-        </a>
-        <div class="navbar-links">
-          <a href="#taskListHeading">Tasks</a>
-          <a href="#taskInput">Add task</a>
-        </div>
-      </nav>
+    <nav class="navbar" aria-label="Main navigation">
+      <a class="navbar-brand" href="#top">
+        <span class="navbar-icon" aria-hidden="true">✓</span>
+        <span>Todo</span>
+      </a>
+      <div class="navbar-links">
+        <a href="#taskListHeading">Tasks</a>
+        <a href="#taskInput">Add task</a>
+        <button class="nav-action" id="importTasks" type="button">Import</button>
+        <button class="nav-action export-action" id="exportTasks" type="button">Export</button>
+        <button
+          class="nav-action theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="Switch to dark mode"
+        >Dark mode</button>
+        <input
+          class="sr-only"
+          id="importFile"
+          type="file"
+          accept=".json,application/json"
+          aria-label="Choose a JSON task file to import"
+        />
+      </div>
+    </nav>
 
+    <main class="todo-app" id="top">
+      <p class="data-status" id="dataStatus" role="status" aria-live="polite" hidden></p>
       <header class="app-header">
         <div>
           <p class="eyebrow">Today</p>
@@ -53,6 +69,6 @@
       <p class="empty-state" id="emptyState">No tasks here yet.</p>
     </main>
 
-    <script src="app.js?v=animations"></script>
+    <script src="app.js?v=themes"></script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 const STORAGE_KEY = "todo-list-tasks";
+const THEME_STORAGE_KEY = "todo-list-theme";
 
 const taskForm = document.querySelector("#taskForm");
 const taskInput = document.querySelector("#taskInput");
@@ -7,10 +8,16 @@ const taskListHeading = document.querySelector("#taskListHeading");
 const emptyState = document.querySelector("#emptyState");
 const clearCompletedButton = document.querySelector("#clearCompleted");
 const filterButtons = document.querySelectorAll(".filter");
+const importTasksButton = document.querySelector("#importTasks");
+const exportTasksButton = document.querySelector("#exportTasks");
+const importFileInput = document.querySelector("#importFile");
+const dataStatus = document.querySelector("#dataStatus");
+const themeToggleButton = document.querySelector("#themeToggle");
 
 let tasks = loadTasks();
 let currentFilter = "all";
 let initialRender = true;
+let currentTheme = "light";
 
 function loadTasks() {
   try {
@@ -25,6 +32,40 @@ function loadTasks() {
 
 function saveTasks() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function createTaskId() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+}
+
+function showDataStatus(message, isError = false) {
+  dataStatus.textContent = message;
+  dataStatus.classList.toggle("error", isError);
+  dataStatus.hidden = !message;
+}
+
+function loadTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+  } catch (error) {
+    showDataStatus(error.message || "Could not load the saved theme.", true);
+    return "light";
+  }
+}
+
+function applyTheme(theme, persist = true) {
+  document.documentElement.dataset.theme = theme;
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  themeToggleButton.textContent = `${nextTheme === "dark" ? "Dark" : "Light"} mode`;
+  themeToggleButton.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      showDataStatus(error.message || "Could not save the theme preference.", true);
+    }
+  }
 }
 
 function getVisibleTasks() {
@@ -115,7 +156,7 @@ taskForm.addEventListener("submit", (event) => {
   }
 
   const task = {
-    id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+    id: createTaskId(),
     text,
     completed: false,
   };
@@ -124,6 +165,95 @@ taskForm.addEventListener("submit", (event) => {
   taskInput.value = "";
   saveTasks();
   renderTasks(task.id);
+});
+
+exportTasksButton.addEventListener("click", () => {
+  const file = new Blob([JSON.stringify(tasks, null, 2)], {
+    type: "application/json",
+  });
+  const downloadUrl = URL.createObjectURL(file);
+  const downloadLink = document.createElement("a");
+  downloadLink.href = downloadUrl;
+  downloadLink.download = `todo-tasks-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+  setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  showDataStatus(`Exported ${tasks.length} task${tasks.length === 1 ? "" : "s"}.`);
+});
+
+importTasksButton.addEventListener("click", () => {
+  importFileInput.click();
+});
+
+importFileInput.addEventListener("change", async () => {
+  const file = importFileInput.files[0];
+  if (!file) {
+    return;
+  }
+
+  try {
+    const importedData = JSON.parse(await file.text());
+    if (!Array.isArray(importedData)) {
+      throw new Error("The file must contain a JSON array of tasks.");
+    }
+
+    const importedTasks = importedData.map((task, index) => {
+      if (
+        !task ||
+        typeof task !== "object" ||
+        Array.isArray(task) ||
+        typeof task.text !== "string" ||
+        task.text.trim().length === 0 ||
+        task.text.trim().length > 120
+      ) {
+        throw new Error(`Task ${index + 1} must have text between 1 and 120 characters.`);
+      }
+      if (task.id !== undefined && typeof task.id !== "string") {
+        throw new Error(`Task ${index + 1} has an invalid ID.`);
+      }
+      if (task.completed !== undefined && typeof task.completed !== "boolean") {
+        throw new Error(`Task ${index + 1} has an invalid completion status.`);
+      }
+
+      return {
+        id: task.id || createTaskId(),
+        text: task.text.trim(),
+        completed: task.completed === true,
+      };
+    });
+
+    const knownIds = new Set(tasks.map((task) => task.id));
+    const tasksToAdd = importedTasks.filter((task) => {
+      if (knownIds.has(task.id)) {
+        return false;
+      }
+      knownIds.add(task.id);
+      return true;
+    });
+
+    tasks = [...tasksToAdd, ...tasks];
+    saveTasks();
+    renderTasks(tasksToAdd[0]?.id ?? null);
+
+    const skippedCount = importedTasks.length - tasksToAdd.length;
+    showDataStatus(
+      tasksToAdd.length
+        ? `Imported ${tasksToAdd.length} task${tasksToAdd.length === 1 ? "" : "s"}${skippedCount ? `; skipped ${skippedCount} duplicate${skippedCount === 1 ? "" : "s"}` : ""}.`
+        : importedTasks.length
+          ? "Those tasks are already in your list."
+          : "No tasks found in that file.",
+    );
+  } catch (error) {
+    showDataStatus(error.message || "Could not import this file.", true);
+  } finally {
+    importFileInput.value = "";
+  }
+});
+
+themeToggleButton.addEventListener("click", () => {
+  currentTheme = currentTheme === "dark" ? "light" : "dark";
+  applyTheme(currentTheme);
 });
 
 taskList.addEventListener("change", (event) => {
@@ -180,4 +310,6 @@ filterButtons.forEach((button) => {
   });
 });
 
+currentTheme = loadTheme();
+applyTheme(currentTheme, false);
 renderTasks();
